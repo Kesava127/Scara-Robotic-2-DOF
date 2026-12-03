@@ -151,5 +151,6 @@ mechanical clearances.
 
 ## License
 
-No license file is currently included. Add a license before others redistribute
-or reuse this project.
+This project’s original code and documentation are licensed under the MIT
+License. See [LICENSE](LICENSE) for the full text. Third-party dependencies
+remain under their own licenses; see their respective project pages for details.
