@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Kesava Prasaath
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

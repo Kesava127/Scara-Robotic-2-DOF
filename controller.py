@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Kesava Prasaath
 """Cosmic Byte Ares Cartesian joystick bridge for the five-bar Arduino."""
 import argparse
 import math
