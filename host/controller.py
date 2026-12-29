@@ -18,7 +18,7 @@ INVERT_X, INVERT_Y = False, True  # pygame Y is commonly positive downward
 BUTTON_Y, BUTTON_A = 3, 0         # Confirm with --diagnostic if needed
 DEADZONE = 0.12
 RESPONSE_CURVE = 1.6
-MIN_SPEED, MAX_SPEED = 2.0, 63.0  # mm/s
+MIN_SPEED, MAX_SPEED = 2.0, 60.0  # mm/s
 SPEED_CHANGE = 5.0
 UPDATE_HZ = 60
 
@@ -85,7 +85,7 @@ def main():
                 axes = [round(pad.get_axis(i), 3) for i in range(pad.get_numaxes())]
                 print(f"axes={axes} buttons={sorted(buttons)}")
                 last_diag = started
-            elif started - last_send >= period:
+            elif not args.diagnostic and started - last_send >= period:
                 if AXIS_X >= pad.get_numaxes() or AXIS_Y >= pad.get_numaxes():
                     raise RuntimeError("Configured joystick axis index is not available")
                 jx, jy = shape_axis(pad.get_axis(AXIS_X)), shape_axis(pad.get_axis(AXIS_Y))

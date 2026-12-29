@@ -4,12 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-// CNC Shield V3 pins
-const uint8_t EN=8, LEFT_DIR=5, RIGHT_DIR=6, Z_DIR=7;
-const uint8_t LEFT_STEP=2, RIGHT_STEP=3, Z_STEP=4;
+// MKS Gen_L V1.0 / RAMPS 1.4-compatible pins for Arduino Mega 2560.
+// DRV8825 modules are installed in the board's X and Y driver sockets.
+const uint8_t LEFT_STEP=54, LEFT_DIR=55, LEFT_ENABLE=38;
+const uint8_t RIGHT_STEP=60, RIGHT_DIR=61, RIGHT_ENABLE=56;
 const bool INVERT_LEFT=false, INVERT_RIGHT=false;
 const float l1=100.0f, l2=100.0f, l3=100.0f, l4=100.0f, l5=50.0f;
-const float STEPS_PER_DEGREE=8.888888889f;
+// 1.8 degree motors, 1/32 microstepping: 200 * 32 / 360.
+// The MKS Gen_L M1/M2/M3 jumpers must also be set for 1/32 on BOTH drivers.
+const float STEPS_PER_DEGREE=17.777777778f;
 const float HOME_X=50.0f, HOME_Y=100.0f;
 
 // Tunables
@@ -74,10 +77,11 @@ void handleLine(char *s) {
   if(!strcmp(s,"DISABLE")) {
     movementEnabled=false; requestedX=requestedY=0; haveFreshInput=false;
     vx=vy=0; jointGoal[0]=jointStep[0]; jointGoal[1]=jointStep[1];
-    digitalWrite(EN,HIGH); report("OK,DISABLE"); return;
+    digitalWrite(LEFT_ENABLE,HIGH); digitalWrite(RIGHT_ENABLE,HIGH);
+    report("OK,DISABLE"); return;
   }
   if(!strcmp(s,"ENABLE")) {
-    movementEnabled=true; digitalWrite(EN,LOW);
+    movementEnabled=true; digitalWrite(LEFT_ENABLE,LOW); digitalWrite(RIGHT_ENABLE,LOW);
     requestedX=requestedY=0; vx=vy=0; haveFreshInput=false;
     jointGoal[0]=jointStep[0]; jointGoal[1]=jointStep[1];
     report("OK,ENABLE"); return;
@@ -199,10 +203,11 @@ void serviceSteppers(uint32_t nowUs) {
 
 void setup() {
   Serial.begin(115200);
-  pinMode(EN,OUTPUT); pinMode(LEFT_DIR,OUTPUT); pinMode(RIGHT_DIR,OUTPUT);
-  pinMode(LEFT_STEP,OUTPUT); pinMode(RIGHT_STEP,OUTPUT); pinMode(Z_DIR,OUTPUT); pinMode(Z_STEP,OUTPUT);
-  digitalWrite(LEFT_STEP,LOW); digitalWrite(RIGHT_STEP,LOW); digitalWrite(Z_STEP,LOW);
-  digitalWrite(EN,LOW);
+  pinMode(LEFT_ENABLE,OUTPUT); pinMode(RIGHT_ENABLE,OUTPUT);
+  pinMode(LEFT_DIR,OUTPUT); pinMode(RIGHT_DIR,OUTPUT);
+  pinMode(LEFT_STEP,OUTPUT); pinMode(RIGHT_STEP,OUTPUT);
+  digitalWrite(LEFT_STEP,LOW); digitalWrite(RIGHT_STEP,LOW);
+  digitalWrite(LEFT_ENABLE,LOW); digitalWrite(RIGHT_ENABLE,LOW);
   initialized=inverseKinematics(x,y,theta1Reference,theta2Reference);
   jointStep[0]=jointGoal[0]=jointStep[1]=jointGoal[1]=0;
   Serial.println("Five-bar joystick controller ready; software referenced position only.");
